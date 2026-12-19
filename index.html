@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ff4f00">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="ساعاتي">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>ساعاتي · الأوفر تايم</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Geist:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--card:light-dark(#fff,#1d1f22);--ink:light-dark(#111214,#eceef0);--mute:light-dark(#5d6168,#9aa0a7);--line:light-dark(#cfd2d6,#30343a);--track:light-dark(#dcdee1,#2a2d32);--base:light-dark(#111214,#d9dce0);--acc:#ff4f00;--accs:light-dark(#ffe3d6,#3a1d10)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip}
+.num{font-family:Geist,"IBM Plex Sans Arabic",system-ui,sans-serif;font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
+main{max-width:760px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 16px 110px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:14px;min-height:44px;padding:0 16px;background:var(--card);border:1px solid var(--line)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+header{display:flex;align-items:center;gap:10px;padding:6px 0 10px}
+header h1{font-size:20px;margin:0;flex:1;font-weight:700}
+header h1 small{display:block;font-size:13px;font-weight:400;color:var(--mute)}
+.ic{width:44px;padding:0;display:grid;place-items:center}
+.ic svg{width:22px;height:22px}
+.punch{background:var(--card);border-radius:22px;padding:18px;border:1px solid var(--line)}
+.ptop{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.pdate{font-size:15px;color:var(--mute)}
+.clock{font-size:clamp(46px,13vw,76px);line-height:1;font-weight:700;letter-spacing:-.02em;margin:8px 0 4px;text-align:start}
+.state{font-size:15px;color:var(--mute);min-height:24px}
+.state b{color:var(--acc)}
+.scale{margin:18px 0 6px}
+.trk{position:relative;height:26px;background:var(--track);border-radius:8px;overflow:hidden}
+.seg{position:absolute;top:0;bottom:0}
+.seg.b{background:var(--base)}.seg.o{background:var(--acc)}
+.seg.live{opacity:.55}
+.ticks{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-top:4px}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--mute);margin-top:6px;flex-wrap:wrap}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-inline-end:6px}
+.proj{margin-top:14px}
+.proj label{font-size:13px;color:var(--mute)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:6px 0 2px;scrollbar-width:none}
+.chip{flex:none;min-height:40px;border-radius:999px;padding:0 14px;font-size:15px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:14px}
+.bak{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:14px;cursor:pointer}
+.late{width:100%;margin-top:10px;background:none;border:1px dashed var(--line);color:var(--mute);font-size:15px}
+.big{min-height:64px;font-size:18px;font-weight:700;border-radius:18px}
+.big.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.big:disabled{opacity:.4;cursor:default}
+.sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0}
+.sum div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
+.sum div.hot{background:var(--acc);border-color:var(--acc);color:#fff}
+.sum div.hot span{color:#fff;opacity:.85}
+.sum span{display:block;font-size:13px;color:var(--mute)}
+.sum b{display:block;font-size:24px;line-height:1.2;margin-top:2px}
+.sum small{font-size:13px;font-weight:500}
+@media(max-width:560px){.sum{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.mbar{display:flex;align-items:center;gap:8px;margin-top:22px}
+.mbar h2{flex:1;margin:0;font-size:20px;text-align:center}
+.rate{font-size:13px;color:var(--mute);text-align:center;margin:4px 0 0}
+.list{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}
+.row{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px;width:100%;text-align:start;min-height:72px}
+.row.rest{border-inline-start:4px solid var(--acc)}
+.dn{text-align:center;line-height:1.1}
+.dn b{display:block;font-size:24px}
+.dn span{font-size:12px;color:var(--mute)}
+.mid{display:grid;gap:4px}
+.mid .t{display:flex;gap:8px;flex-wrap:wrap;font-size:14px;color:var(--mute)}
+.mid .p{font-size:15px;color:var(--ink);font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mid .trk{height:8px;border-radius:4px}
+.ot{text-align:end;line-height:1.2}
+.ot b{display:block;font-size:17px;color:var(--acc)}
+.ot span{font-size:13px;color:var(--mute)}
+.ot.z b{color:var(--mute)}
+.tag{font-size:12px;border-radius:6px;padding:0 6px;background:var(--accs);color:var(--ink)}
+.empty{text-align:center;color:var(--mute);padding:28px 12px;background:var(--card);border:1px dashed var(--line);border-radius:16px}
+.dock{position:fixed;inset-inline:0;bottom:0;background:linear-gradient(transparent,var(--bg) 30%);padding:18px 16px calc(14px + env(safe-area-inset-bottom))}
+.dock div{max-width:760px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:10px}
+.dock button{min-height:54px;font-weight:700}
+.dock .xl{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+dialog{border:0;border-radius:22px;padding:0;width:min(560px,calc(100% - 24px));background:var(--card);color:var(--ink);max-height:calc(100dvh - 24px)}
+dialog::backdrop{background:#0008}
+dialog form{padding:18px;display:grid;gap:12px}
+dialog h3{margin:0;font-size:20px}
+.f{display:grid;gap:4px}
+.f>span{font-size:13px;color:var(--mute)}
+.f input,.f select,.f textarea{min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:8px 12px;font-size:16px;width:100%}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.calc{background:var(--bg);border-radius:12px;padding:10px 12px;font-size:15px}
+.calc b{color:var(--acc)}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.acts .sp{flex:1}
+.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+.del{color:#c62d00}
+.wk{display:flex;gap:6px;flex-wrap:wrap}
+.wk label{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:6px 12px;min-height:40px;font-size:14px}
+.note{font-size:13px;color:var(--mute);margin:0}
+.toast{position:fixed;inset-inline:16px;bottom:96px;margin:0 auto;max-width:420px;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:14px;text-align:center;opacity:0;transform:translateY(10px);transition:.2s;pointer-events:none;z-index:9}
+.toast.on{opacity:1;transform:none}
+.store{font-size:12px;color:var(--mute);text-align:center;margin-top:14px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>ساعاتي<small id="who">حاسبة الأوفر تايم</small></h1>
+    <button class="ic" id="bSet" aria-label="الإعدادات"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+  </header>
+
+  <section class="punch" aria-label="بصمة النهارده">
+    <div class="ptop"><span class="pdate" id="pDate">النهارده</span><span class="pdate" id="pType"></span></div>
+    <div class="clock num" id="pClock">--:--</div>
+    <div class="state" id="pState">لسه ما بصمتش النهارده</div>
+    <div class="scale">
+      <div class="trk" id="pTrk"></div>
+      <div class="ticks num"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
+      <div class="legend"><span><i style="background:var(--base)"></i>ساعات العقد</span><span><i style="background:var(--acc)"></i>أوفر تايم</span></div>
+    </div>
+    <div class="proj"><label>المشروع</label><div class="chips" id="chips"></div></div>
+    <div class="btns">
+      <button class="big pri" id="bIn">بصمة دخول</button>
+      <button class="big" id="bOut">بصمة خروج</button>
+    </div>
+    <button class="late" id="bLate">نسيت أبصم؟ اكتب وقت الوصول أو الخروج</button>
+  </section>
+
+  <div class="mbar">
+    <button class="ic" id="mPrev" aria-label="الشهر اللي فات"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg></button>
+    <h2 id="mName">الشهر</h2>
+    <button class="ic" id="mNext" aria-label="الشهر الجاي"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 6-6 6 6 6"/></svg></button>
+  </div>
+  <p class="rate" id="rate"></p>
+
+  <section class="sum" aria-label="ملخص الشهر">
+    <div class="hot"><span>أوفر تايم الشهر</span><b class="num" id="sOt">0:00</b></div>
+    <div><span>قيمته</span><b><span class="num" id="sMoney" style="display:inline;font-size:inherit;color:inherit">0</span> <small>ر.س</small></b></div>
+    <div><span>أيام اشتغلتها</span><b class="num" id="sDays">0</b></div>
+    <div><span>أيام راحة اشتغلتها</span><b class="num" id="sRest">0</b></div>
+  </section>
+
+  <ul class="list" id="list"></ul>
+  <p class="store" id="store">بياناتك محفوظة على الموبايل ده بس. خد نسخة احتياطية من الإعدادات كل فترة.</p>
+</main>
+
+<div class="dock"><div>
+  <button id="bAdd">+ إضافة يوم</button>
+  <button class="xl" id="bXl">تنزيل شيت الإكسل للشهر</button>
+</div></div>
+
+<dialog id="dDay">
+  <form id="fDay" method="dialog">
+    <h3 id="dTitle">يوم شغل</h3>
+    <label class="f"><span>التاريخ</span><input type="date" id="dDate" required></label>
+    <div class="two">
+      <label class="f"><span>بصمة الدخول</span><input type="time" id="dIn"></label>
+      <label class="f"><span>بصمة الخروج</span><input type="time" id="dOut"></label>
+    </div>
+    <label class="f"><span>المشروع</span><input id="dProj" list="projList" autocomplete="off" placeholder="اسم المشروع"></label>
+    <datalist id="projList"></datalist>
+    <label class="f"><span>نوع اليوم</span>
+      <select id="dType">
+        <option value="auto">تلقائي (حسب أيام الراحة)</option>
+        <option value="work">يوم عمل</option>
+        <option value="rest">يوم راحة (كله أوفر تايم)</option>
+        <option value="holiday">إجازة رسمية / عيد (كله أوفر تايم)</option>
+        <option value="leave">إجازة (مفيش أوفر تايم)</option>
+      </select>
+    </label>
+    <label class="f"><span>ملاحظة</span><input id="dNote" placeholder="مثلاً: دبل ليلي، تشغيل، طوارئ"></label>
+    <div class="calc" id="dCalc"></div>
+    <div class="acts">
+      <button type="button" class="del" id="dDel">مسح اليوم</button>
+      <span class="sp"></span>
+      <button type="button" id="dCancel">إلغاء</button>
+      <button type="submit" class="pri" id="dSave">حفظ</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dSet">
+  <form id="fSet" method="dialog">
+    <h3>بيانات العقد</h3>
+    <div class="two">
+      <label class="f"><span>الاسم</span><input id="sName" autocomplete="off"></label>
+      <label class="f"><span>الرقم الوظيفي</span><input id="sEmp" autocomplete="off"></label>
+    </div>
+    <div class="two">
+      <label class="f"><span>الراتب الأساسي (ر.س)</span><input type="number" id="sBasic" min="0" step="1" inputmode="decimal"></label>
+      <label class="f"><span>ساعات العقد في اليوم</span><input type="number" id="sHours" min="1" max="24" step="0.5" inputmode="decimal"></label>
+    </div>
+    <div class="two">
+      <label class="f"><span>البريك اللي بيتخصم (دقيقة)</span><input type="number" id="sBrk" min="0" step="5" inputmode="numeric"></label>
+      <label class="f"><span>معامل الأوفر تايم</span><input type="number" id="sMult" min="1" step="0.25" inputmode="decimal"></label>
+    </div>
+    <label class="f"><span>أيام الشهر في حساب سعر الساعة</span><input type="number" id="sDiv" min="1" step="1" inputmode="numeric"></label>
+    <div class="f"><span>أيام الراحة الأسبوعية</span><div class="wk" id="sWk"></div></div>
+    <p class="calc" id="sCalc"></p>
+    <p class="note">الحساب: سعر الساعة = الأساسي ÷ أيام الشهر ÷ ساعات العقد. ساعة الأوفر تايم = سعر الساعة × المعامل (المادة 107 من نظام العمل السعودي: الأجر + 50% من الأساسي). في يوم العمل الأوفر تايم = ساعات الشغل بعد البريك ناقص ساعات العقد. يوم الراحة أو العيد كله أوفر تايم. البريك بيتخصم لو الوردية أطول من 5 ساعات.</p>
+    <div class="f"><span>نسخة احتياطية</span><div class="acts"><button type="button" id="bBak">احفظ نسخة</button><label class="bak">رجّع نسخة<input type="file" id="fBak" accept=".json,application/json" hidden></label></div></div>
+    <div class="acts"><span class="sp"></span><button type="button" id="sCancel">إلغاء</button><button type="submit" class="pri">حفظ</button></div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const AR_DAYS=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const AR_MON=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const TYPE_AR={work:'يوم عمل',rest:'يوم راحة',holiday:'إجازة رسمية',leave:'إجازة'};
+const S0={name:'',empNo:'',basic:0,hours:8,div:30,mult:1.5,brk:60,weekend:[5,6],projects:[],lastProject:''};
+const LS='ot.v1';
+let S={...S0},days={},col=null,synced=false;
+let view=(()=>{const d=new Date();return {y:d.getFullYear(),m:d.getMonth()}})();
+
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const p2=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
+const today=()=>ymd(new Date());
+const parseD=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const mins=t=>{if(!t)return null;const [h,m]=t.split(':').map(Number);return h*60+m};
+const nowHM=()=>{const d=new Date();return p2(d.getHours())+':'+p2(d.getMinutes())};
+const hm=m=>{m=Math.round(m);const s=m<0?'-':'';m=Math.abs(m);return s+Math.floor(m/60)+':'+p2(m%60)};
+const money=v=>v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const rate=()=>S.basic/S.div/S.hours;
+const otRate=()=>rate()*S.mult;
+
+function dayType(d){
+  if(d.type&&d.type!=='auto')return d.type;
+  return S.weekend.includes(parseD(d.date).getDay())?'rest':'work';
+}
+// worked/ot in minutes; live=true counts an open day up to now
+function calc(d,live){
+  const type=dayType(d);
+  const a=mins(d.in);let b=mins(d.out);
+  if(a==null)return {type,worked:0,ot:0,span:0,brk:0,open:false};
+  let open=false;
+  if(b==null){
+    if(!live)return {type,worked:0,ot:0,span:0,brk:0,open:true};
+    const now=new Date(),st=parseD(d.date);st.setHours(0,a,0,0);
+    b=a+Math.max(0,Math.round((now-st)/60000));open=true;
+  }else if(b<=a)b+=1440;
+  const span=b-a,brk=span>300?S.brk:0,worked=Math.max(0,span-brk);
+  const ot=type==='leave'?0:type==='work'?Math.max(0,worked-S.hours*60):worked;
+  return {type,worked,ot,span,brk,open,a,b};
+}
+
+/* ---------- storage: claude db (private per person), localStorage mirror ---------- */
+function loadLocal(){try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j){S={...S0,...j.S};days=j.days||{}}}catch(e){}}
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify({S,days}))}catch(e){}}
+async function put(id,data){
+  saveLocal();
+  if(!col)return;
+  try{if(data)await col.doc(id).set(data);else await col.doc(id).delete()}
+  catch(e){toast('ما اتحفظش أونلاين، محفوظ على الجهاز')}
+}
+const saveDay=d=>{days[d.date]=d;return put('d-'+d.date,d)};
+const delDay=date=>{delete days[date];return put('d-'+date,null)};
+const saveSet=()=>put('settings',S);
+
+async function initDb(){
+  const use=window.claude?.use;if(!use)return;
+  try{
+    const [db,user]=await Promise.all([use('db'),use('user')]);
+    if(!db||!user)return;
+    const id=await user.id();if(!id)return;
+    col=db.collection('data/users/'+id);
+    col.onSnapshot(snap=>{
+      const fromCache=snap.metadata?.fromCache;
+      if(fromCache&&!snap.docs.length)return;
+      const rd={};let rs=null;
+      snap.docs.forEach(x=>{const v=x.data();if(x.id==='settings')rs=v;else if(x.id.startsWith('d-'))rd[x.id.slice(2)]={...v}});
+      if(!fromCache&&!synced){
+        synced=true;
+        for(const k in days)if(!rd[k]){rd[k]=days[k];col.doc('d-'+k).set(days[k]).catch(()=>{})}
+        if(!rs&&localStorage.getItem(LS)){rs=S;col.doc('settings').set(S).catch(()=>{})}
+      }
+      days=rd;if(rs)S={...S0,...rs};
+      saveLocal();$('store').textContent='البيانات محفوظة في حسابك، وبتظهر على أي جهاز تفتح منه';
+      render();
+    },()=>{});
+  }catch(e){}
+}
+
+/* ---------- UI ---------- */
+let tt;function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2600)}
+
+function bars(c){
+  if(c.a==null)return '';
+  const pct=m=>m/1440*100,live=c.open?' live':'';
+  const seg=(k,x,y)=>{ // [x,y) in minutes from the day start; a night shift wraps past midnight
+    let h='';for(let s=x;s<y;){const e=Math.min(y,(Math.floor(s/1440)+1)*1440),o=s%1440;
+      h+=`<i class="seg ${k}${live}" style="inset-inline-start:${pct(o)}%;width:${pct(e-s)}%"></i>`;s=e}return h};
+  const end=Math.min(c.b,c.a+1440);
+  if(c.type==='leave')return seg('b',c.a,end);
+  const baseEnd=c.type==='work'?Math.min(end,c.a+c.brk+S.hours*60):c.a;
+  return seg('b',c.a,baseEnd)+seg('o',baseEnd,end);
+}
+
+function openDay(){ // the shift that is still open: today, or yesterday (night shift)
+  const t=today(),y=new Date();y.setDate(y.getDate()-1);const yd=ymd(y);
+  if(days[t]?.in&&!days[t].out)return days[t];
+  if(days[yd]?.in&&!days[yd].out)return days[yd];
+  return null;
+}
+
+function renderPunch(){
+  const t=today(),d=days[t],now=new Date();
+  $('pDate').textContent=AR_DAYS[now.getDay()]+' '+now.getDate()+' '+AR_MON[now.getMonth()];
+  const od=openDay(),cur=od||d;
+  const c=cur?calc(cur,true):null;
+  $('pType').textContent=c?TYPE_AR[c.type]:TYPE_AR[dayType({date:t})];
+  if(od){
+    $('pClock').textContent=hm(c.worked);
+    $('pState').innerHTML=`دخلت <span class="num">${esc(od.in)}</span>${od.date!==t?' (امبارح)':''} · أوفر تايم لحد دلوقتي <b class="num">${hm(c.ot)}</b>`;
+  }else if(d&&d.in&&d.out){
+    $('pClock').textContent=hm(c.worked);
+    $('pState').innerHTML=`<span class="num">${esc(d.in)} → ${esc(d.out)}</span> · أوفر تايم <b class="num">${hm(c.ot)}</b> = <b class="num">${money(c.ot/60*otRate())}</b> ر.س`;
+  }else{
+    $('pClock').textContent=nowHM();
+    $('pState').textContent='لسه ما بصمتش النهارده';
+  }
+  $('pTrk').innerHTML=c?bars(c):'';
+  $('bIn').disabled=!!od||!!(d&&d.in);
+  $('bIn').classList.toggle('pri',!$('bIn').disabled);
+  $('bOut').classList.toggle('pri',!!od);
+  $('bOut').textContent=d&&d.out&&!od?'تعديل النهارده':'بصمة خروج';
+  const cp=(cur&&cur.project)||S.lastProject;
+  $('chips').innerHTML=S.projects.map((p,i)=>`<button class="chip" data-i="${i}" aria-pressed="${p===cp}">${esc(p)}</button>`).join('')+`<button class="chip" data-new="1">+ مشروع</button>`;
+}
+
+function monthDays(){
+  const pre=view.y+'-'+p2(view.m+1)+'-';
+  return Object.values(days).filter(d=>d.date.startsWith(pre)).sort((a,b)=>a.date<b.date?-1:1);
+}
+function totals(list){
+  let ot=0,w=0,n=0,r=0;
+  list.forEach(d=>{const c=calc(d,false);if(c.worked>0){n++;w+=c.worked;ot+=c.ot;if(c.type==='rest'||c.type==='holiday')r++}});
+  return {ot,w,n,r,money:list.reduce((s,d)=>s+Math.round(calc(d,false).ot/60*otRate()*100)/100,0)};
+}
+
+function render(){
+  renderPunch();
+  $('who').textContent=S.name?S.name:'حاسبة الأوفر تايم';
+  $('mName').textContent=AR_MON[view.m]+' '+view.y;
+  $('rate').innerHTML=`ساعة الأوفر تايم = <span class="num">${money(otRate())}</span> ر.س · عقد <span class="num">${S.hours}</span> ساعات · أساسي <span class="num">${S.basic.toLocaleString('en-US')}</span>`;
+  const list=monthDays(),T=totals(list);
+  $('sOt').textContent=hm(T.ot);$('sMoney').textContent=money(T.money);$('sDays').textContent=T.n;$('sRest').textContent=T.r;
+  $('list').innerHTML=list.length?list.slice().reverse().map(d=>{
+    const c=calc(d,false),dt=parseD(d.date),rest=c.type==='rest'||c.type==='holiday';
+    return `<li><button class="row${rest?' rest':''}" data-d="${esc(d.date)}">
+      <span class="dn"><b class="num">${dt.getDate()}</b><span>${AR_DAYS[dt.getDay()]}</span></span>
+      <span class="mid"><span class="p">${esc(d.project||'بدون مشروع')}${c.type!=='work'?` <span class="tag">${TYPE_AR[c.type]}</span>`:''}</span>
+        <span class="t"><span class="num">${esc(d.in||'--:--')} → ${esc(d.out||'--:--')}</span><span>شغل <span class="num">${hm(c.worked)}</span></span>${d.note?`<span>${esc(d.note)}</span>`:''}</span>
+        <span class="trk">${bars(c)}</span></span>
+      <span class="ot${c.ot?'':' z'}"><b class="num">+${hm(c.ot)}</b><span class="num">${money(c.ot/60*otRate())}</span></span>
+    </button></li>`}).join(''):`<li class="empty">مفيش أيام متسجلة في ${AR_MON[view.m]}. اضغط «بصمة دخول» أول ما توصل، أو «إضافة يوم» لأي يوم فات.</li>`;
+}
+
+/* ---------- actions ---------- */
+function curProject(){const c=$('chips').querySelector('[aria-pressed=true]');return c?S.projects[+c.dataset.i]:S.lastProject||''}
+$('bIn').onclick=()=>{
+  const t=today(),d=days[t]||{date:t,type:'auto'};
+  d.in=nowHM();d.project=d.project||curProject();d.stampIn=Date.now();
+  saveDay(d);render();toast('اتسجل الدخول '+d.in);
+};
+$('bLate').onclick=()=>edit(today());
+$('bOut').onclick=()=>{
+  const od=openDay();
+  if(od){od.out=nowHM();od.stampOut=Date.now();saveDay(od);render();const c=calc(od,false);toast('اتسجل الخروج · أوفر تايم '+hm(c.ot));return}
+  const t=today();
+  if(days[t])return edit(t);
+  edit(t,{out:nowHM()});
+};
+$('chips').onclick=e=>{
+  const b=e.target.closest('.chip');if(!b)return;
+  if(b.dataset.new){edit(today(),{focusProj:1});return}
+  const p=S.projects[+b.dataset.i];S.lastProject=p;saveSet();
+  const od=openDay()||days[today()];if(od){od.project=p;saveDay(od)}
+  render();
+};
+$('list').onclick=e=>{const b=e.target.closest('.row');if(b)edit(b.dataset.d)};
+$('mPrev').onclick=()=>{view.m--;if(view.m<0){view.m=11;view.y--}render()};
+$('mNext').onclick=()=>{view.m++;if(view.m>11){view.m=0;view.y++}render()};
+$('bAdd').onclick=()=>{
+  const t=today(),ym=view.y+'-'+p2(view.m+1);
+  edit(t.startsWith(ym)?t:ym+'-01',{fresh:1});
+};
+
+let editing=null;
+function edit(date,opt={}){
+  const d=(!opt.fresh&&days[date])||{date,type:'auto',project:curProject()};
+  editing=days[date]&&!opt.fresh?date:null;
+  $('dTitle').textContent=editing?'تعديل اليوم':'يوم جديد';
+  $('dDate').value=d.date;$('dIn').value=d.in||'';$('dOut').value=opt.out||d.out||'';
+  $('dProj').value=d.project||'';$('dType').value=d.type||'auto';$('dNote').value=d.note||'';
+  $('dDel').hidden=!editing;
+  $('projList').innerHTML=S.projects.map(p=>`<option value="${esc(p)}"></option>`).join('');
+  dCalc();$('dDay').showModal();
+  if(opt.focusProj)$('dProj').focus();
+}
+function formDay(){return {date:$('dDate').value,in:$('dIn').value,out:$('dOut').value,project:$('dProj').value.trim(),type:$('dType').value,note:$('dNote').value.trim()}}
+function dCalc(){
+  const d=formDay();if(!d.date){$('dCalc').textContent='';return}
+  const c=calc(d,false);
+  if(!d.in){$('dCalc').textContent='حط بصمة الدخول والخروج وهيتحسب لوحده';return}
+  if(!d.out){$('dCalc').textContent='بصمة الخروج ناقصة';return}
+  $('dCalc').innerHTML=`${TYPE_AR[c.type]} · شغل <b class="num">${hm(c.worked)}</b>${c.brk?` (بعد بريك <span class="num">${c.brk}</span> دقيقة)`:''}${c.b>1440?' · الخروج اليوم اللي بعده':''}<br>أوفر تايم <b class="num">${hm(c.ot)}</b> = <b class="num">${money(c.ot/60*otRate())}</b> ر.س`;
+}
+['dDate','dIn','dOut','dType'].forEach(i=>$(i).addEventListener('input',dCalc));
+$('dCancel').onclick=()=>$('dDay').close();
+$('dDel').onclick=()=>{if(editing){delDay(editing);$('dDay').close();render();toast('اتمسح اليوم')}};
+$('fDay').onsubmit=e=>{
+  e.preventDefault();
+  const d=formDay();if(!d.date)return;
+  const old=editing&&days[editing];
+  if(old){d.stampIn=old.stampIn;d.stampOut=old.stampOut}
+  if(editing&&editing!==d.date)delDay(editing);
+  if(!editing&&days[d.date]&&!confirmReplace(d.date))return;
+  for(const k in d)if(d[k]===undefined)delete d[k];
+  if(d.project&&!S.projects.includes(d.project)){S.projects.push(d.project);S.lastProject=d.project;saveSet()}
+  saveDay(d);$('dDay').close();
+  const dt=parseD(d.date);view={y:dt.getFullYear(),m:dt.getMonth()};render();toast('اتحفظ');
+};
+let warned='';
+function confirmReplace(date){ // no confirm() in the frame: second press replaces
+  if(warned===date)return true;warned=date;toast('اليوم ده متسجل قبل كده، اضغط حفظ تاني عشان تستبدله');return false;
+}
+
+/* settings */
+$('bSet').onclick=()=>{
+  $('sName').value=S.name;$('sEmp').value=S.empNo;$('sBasic').value=S.basic;$('sHours').value=S.hours;
+  $('sBrk').value=S.brk;$('sMult').value=S.mult;$('sDiv').value=S.div;
+  $('sWk').innerHTML=AR_DAYS.map((n,i)=>`<label><input type="checkbox" id="wk${i}" value="${i}"${S.weekend.includes(i)?' checked':''}>${n}</label>`).join('');
+  sCalc();$('dSet').showModal();
+};
+function sCalc(){
+  const b=+$('sBasic').value||0,h=+$('sHours').value||1,dv=+$('sDiv').value||30,m=+$('sMult').value||1;
+  const r=b/dv/h;$('sCalc').innerHTML=`سعر الساعة العادية <b class="num">${money(r)}</b> ر.س · ساعة الأوفر تايم <b class="num">${money(r*m)}</b> ر.س`;
+}
+$('fSet').addEventListener('input',sCalc);
+$('sCancel').onclick=()=>$('dSet').close();
+$('fSet').onsubmit=e=>{
+  e.preventDefault();
+  S.name=$('sName').value.trim();S.empNo=$('sEmp').value.trim();
+  S.basic=+$('sBasic').value||0;S.hours=+$('sHours').value||8;S.brk=+$('sBrk').value||0;
+  S.mult=+$('sMult').value||1.5;S.div=+$('sDiv').value||30;
+  S.weekend=[...$('sWk').querySelectorAll('input:checked')].map(x=>+x.value);
+  saveSet();$('dSet').close();render();toast('اتحفظت بيانات العقد');
+};
+
+/* ---------- Excel (.xlsx written here, no library) ---------- */
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(u){let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRC[(c^u[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0}
+function zip(files){
+  const enc=new TextEncoder(),parts=[],cd=[];let off=0;
+  const u16=v=>[v&255,v>>8&255],u32=v=>[v&255,v>>8&255,v>>16&255,v>>>24&255];
+  for(const [name,txt] of files){
+    const nb=enc.encode(name),data=enc.encode(txt),crc=crc32(data);
+    const h=[...u32(0x04034b50),...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(crc),...u32(data.length),...u32(data.length),...u16(nb.length),...u16(0)];
+    parts.push(new Uint8Array(h),nb,data);
+    cd.push(new Uint8Array([...u32(0x02014b50),...u16(20),...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(crc),...u32(data.length),...u32(data.length),...u16(nb.length),...u16(0),...u16(0),...u16(0),...u16(0),...u32(0),...u32(off)]),nb);
+    off+=h.length+nb.length+data.length;
+  }
+  const cdLen=cd.reduce((s,a)=>s+a.length,0);
+  const end=new Uint8Array([...u32(0x06054b50),...u16(0),...u16(0),...u16(files.length),...u16(files.length),...u32(cdLen),...u32(off),...u16(0)]);
+  return new Blob([...parts,...cd,end]);
+}
+const xe=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const colL=c=>{let s='';c++;while(c){const m=(c-1)%26;s=String.fromCharCode(65+m)+s;c=(c-m-1)/26}return s};
+// cell: {v, f, s} ; v string -> text
+function sheetXml(sh){
+  const rows=sh.rows.map((r,ri)=>{
+    if(!r)return '';
+    const cells=r.map((c,ci)=>{
+      if(c==null)return '';
+      const ref=colL(ci)+(ri+1),s=c.s?` s="${c.s}"`:'';
+      if(c.f!=null)return typeof c.v==='string'?`<c r="${ref}"${s} t="str"><f>${xe(c.f)}</f><v>${xe(c.v)}</v></c>`:`<c r="${ref}"${s}><f>${xe(c.f)}</f>${c.v!=null?`<v>${c.v}</v>`:''}</c>`;
+      if(c.v==null||c.v==='')return `<c r="${ref}"${s}/>`;
+      if(typeof c.v==='number')return `<c r="${ref}"${s}><v>${c.v}</v></c>`;
+      return `<c r="${ref}"${s} t="inlineStr"><is><t xml:space="preserve">${xe(c.v)}</t></is></c>`;
+    }).join('');
+    const ht=sh.heights?.[ri]?` ht="${sh.heights[ri]}" customHeight="1"`:'';
+    return `<row r="${ri+1}"${ht}>${cells}</row>`;
+  }).join('');
+  const pane=sh.freeze?`<pane ySplit="${sh.freeze}" topLeftCell="A${sh.freeze+1}" activePane="bottomLeft" state="frozen"/>`:'';
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView rightToLeft="1" workbookViewId="0"${sh.tab?' tabSelected="1"':''}>${pane}</sheetView></sheetViews><sheetFormatPr defaultRowHeight="20"/><cols>${sh.cols.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${rows}</sheetData>${sh.merges?.length?`<mergeCells count="${sh.merges.length}">${sh.merges.map(m=>`<mergeCell ref="${m}"/>`).join('')}</mergeCells>`:''}<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>`;
+}
+const STYLES=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="4"><numFmt numFmtId="164" formatCode="dd/mm/yyyy"/><numFmt numFmtId="165" formatCode="hh:mm"/><numFmt numFmtId="166" formatCode="0.00"/><numFmt numFmtId="167" formatCode="#,##0.00"/></numFmts><fonts count="5"><font><sz val="11"/><name val="Calibri"/><family val="2"/></font><font><b/><sz val="11"/><name val="Calibri"/><family val="2"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/><family val="2"/></font><font><b/><sz val="16"/><name val="Calibri"/><family val="2"/></font><font><sz val="10"/><color rgb="FF555B63"/><name val="Calibri"/><family val="2"/></font></fonts><fills count="5"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1E2328"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFECEDEF"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFE3D6"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FFBFC3C8"/></left><right style="thin"><color rgb="FFBFC3C8"/></right><top style="thin"><color rgb="FFBFC3C8"/></top><bottom style="thin"><color rgb="FFBFC3C8"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="18">`
++`<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>`
++`<xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0" applyFont="1"/>`
++`<xf numFmtId="0" fontId="2" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>`
++`<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>`
++`<xf numFmtId="164" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>`
++`<xf numFmtId="165" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>`
++`<xf numFmtId="166" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>`
++`<xf numFmtId="167" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>`
++`<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>`
++`<xf numFmtId="167" fontId="1" fillId="3" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center"/></xf>`
++`<xf numFmtId="166" fontId="1" fillId="3" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>`
++`<xf numFmtId="167" fontId="1" fillId="4" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>`
++`<xf numFmtId="0" fontId="1" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>`
++`<xf numFmtId="166" fontId="1" fillId="4" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>`
++`<xf numFmtId="1" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>`
++`<xf numFmtId="0" fontId="4" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="right" vertical="top" wrapText="1"/></xf>`
++`<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center" wrapText="1"/></xf>`
++`<xf numFmtId="0" fontId="1" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>`
++`</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+
+function buildXlsx(y,m){
+  const pre=y+'-'+p2(m+1)+'-';
+  const list=Object.values(days).filter(d=>d.date.startsWith(pre)).sort((a,b)=>a.date<b.date?-1:1);
+  const r2=v=>Math.round(v*100)/100;
+  const serial=s=>{const [a,b,c]=s.split('-').map(Number);return (Date.UTC(a,b-1,c)-Date.UTC(1899,11,30))/864e5};
+  const T=(v,s)=>({v,s}),F=(f,v,s)=>({f,v,s});
+  const hr=rate(),orate=hr*S.mult;
+  const rows=[],H=8; // header row 8, data from 9
+  rows[0]=[T('كشف الأوفر تايم — '+AR_MON[m]+' '+y,1)];
+  rows[2]=[T('الأساسي (ر.س)',16),T(S.basic,9),null,T('سعر الساعة',16),F('B3/B5/B4',r2(hr),9),null,T('الاسم',16),T(S.name,3),T('',3),T('',3)];
+  rows[3]=[T('ساعات العقد/يوم',16),T(S.hours,3),null,T('ساعة الأوفر تايم',16),F('E3*B6',r2(orate),11),null,T('الرقم الوظيفي',16),T(S.empNo,3),T('',3),T('',3)];
+  rows[4]=[T('أيام الشهر',16),T(S.div,3),null,T('أيام الراحة',16),T(S.weekend.map(i=>AR_DAYS[i]).join(' + '),3),null,T('الشهر',16),T(AR_MON[m]+' '+y,3),T('',3),T('',3)];
+  rows[5]=[T('معامل الأوفر تايم',16),T(S.mult,3),null,T('البريك (دقيقة)',16),T(S.brk,3)];
+  rows[7]=['التاريخ','اليوم','المشروع','نوع اليوم','دخول','خروج','البريك (دقيقة)','ساعات الشغل','أوفر تايم (ساعة)','قيمة الأوفر تايم (ر.س)','ملاحظات'].map(t=>T(t,2));
+  let r=H+1,sumW=0,sumO=0,sumM=0;
+  list.forEach(d=>{
+    const c=calc(d,false),dt=parseD(d.date),wH=c.worked/60,oH=c.ot/60,mv=r2(oH*orate);
+    const full=d.in&&d.out;
+    rows[r-1]=[T(serial(d.date),4),T(AR_DAYS[dt.getDay()],3),T(d.project||'',3),T(TYPE_AR[c.type],3),
+      d.in?T(mins(d.in)/1440,5):T('',3),d.out?T(mins(d.out)/1440,5):T('',3),T(full?c.brk:0,14),
+      full?F(`(F${r}-E${r}+IF(F${r}<=E${r},1,0))*24-G${r}/60`,wH,6):T(0,6),
+      full?F(`IF(D${r}="يوم عمل",MAX(0,H${r}-$B$4),IF(D${r}="إجازة",0,H${r}))`,oH,13):T(0,13),
+      F(`ROUND(I${r}*$E$4,2)`,mv,7),T([d.note,d.in&&!d.out?'بصمة خروج ناقصة':''].filter(Boolean).join(' · '),15)];
+    sumW+=wH;sumO+=oH;sumM+=mv;r++;
+  });
+  const last=Math.max(r-1,H+1),tr=r;
+  rows[tr-1]=[T('الإجمالي',12),T('',12),T('',12),T('',12),T('',12),T('',12),T('',12),F(`SUM(H${H+1}:H${last})`,sumW,10),F(`SUM(I${H+1}:I${last})`,sumO,10),F(`SUM(J${H+1}:J${last})`,r2(sumM),11),T('',12)];
+  const T2=totals(list);
+  rows[tr+1]=[T('أيام اشتغلتها: '+T2.n+' · أيام راحة / إجازات رسمية اشتغلتها: '+T2.r,8)];
+  rows[tr+2]=[T('طريقة الحساب: سعر الساعة = الأساسي ÷ أيام الشهر ÷ ساعات العقد. ساعة الأوفر تايم = سعر الساعة × '+S.mult+' (نظام العمل السعودي م107: الأجر + 50% من الأساسي). يوم العمل: الأوفر تايم = ساعات الشغل − ساعات العقد. يوم الراحة أو الإجازة الرسمية: كل الساعات أوفر تايم. البريك بيتخصم لو الوردية أطول من 5 ساعات.',15)];
+  const sh1={name:'الأيام',tab:1,freeze:H,cols:[16,11,22,16,9,9,10,11,13,16,30],rows,heights:{0:30,[H-1]:34,[tr+2]:48},merges:['A1:K1','H3:J3','H4:J4','H5:J5',`A${tr}:G${tr}`,`A${tr+3}:K${tr+3}`]};
+  // per project
+  const SN="'الأيام'!",projs=[...new Set(list.map(d=>d.project||''))];
+  const pr=[[T('ملخص حسب المشروع — '+AR_MON[m]+' '+y,1)],null,['المشروع','عدد الأيام','ساعات الشغل','أوفر تايم (ساعة)','قيمة الأوفر تايم (ر.س)'].map(t=>T(t,2))];
+  let q=4;
+  projs.forEach(p=>{
+    const L=list.filter(d=>(d.project||'')===p),t=totals(L);
+    const rg=c=>`${SN}$${c}$${H+1}:$${c}$${last}`;
+    pr[q-1]=[T(p||'بدون مشروع',3),F(`COUNTIF(${rg('C')},A${q})`,L.length,14),F(`SUMIF(${rg('C')},A${q},${rg('H')})`,t.w/60,6),F(`SUMIF(${rg('C')},A${q},${rg('I')})`,t.ot/60,13),F(`SUMIF(${rg('C')},A${q},${rg('J')})`,r2(L.reduce((s,d)=>s+r2(calc(d,false).ot/60*orate),0)),7)];
+    if(!p)pr[q-1][1]=T(L.length,14),pr[q-1][2]=T(r2(t.w/60),6),pr[q-1][3]=T(r2(t.ot/60),13),pr[q-1][4]=T(r2(L.reduce((s,d)=>s+r2(calc(d,false).ot/60*orate),0)),7);
+    q++;
+  });
+  const pl=Math.max(q-1,4);
+  pr[q-1]=[T('الإجمالي',12),F(`SUM(B4:B${pl})`,list.length,12),F(`SUM(C4:C${pl})`,sumW,10),F(`SUM(D4:D${pl})`,sumO,10),F(`SUM(E4:E${pl})`,r2(sumM),11)];
+  const sh2={name:'حسب المشروع',cols:[26,12,14,16,20],rows:pr,heights:{0:30,2:34},merges:['A1:E1']};
+  const sheets=[sh1,sh2];
+  const files=[
+    ['[Content_Types].xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((s,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`],
+    ['_rels/.rels',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+    ['xl/workbook.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews><workbookView/></bookViews><sheets>${sheets.map((s,i)=>`<sheet name="${xe(s.name)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets><definedNames><definedName name="_xlnm.Print_Titles" localSheetId="0">${xe("'الأيام'!$"+H+":$"+H)}</definedName></definedNames><calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>`],
+    ['xl/_rels/workbook.xml.rels',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((s,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}<Relationship Id="rId${sheets.length+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
+    ['xl/styles.xml',STYLES],
+    ...sheets.map((s,i)=>[`xl/worksheets/sheet${i+1}.xml`,sheetXml(s)])
+  ];
+  return {blob:zip(files),count:list.length};
+}
+window.__ot={buildXlsx,calc,setData:(s,d)=>{S={...S0,...s};days=d;render()}}; // used by the checks
+
+async function give(name,blob,type){
+  const file=new File([blob],name,{type});
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});return true}}
+  catch(e){if(e&&e.name==='AbortError')return false}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);return true;
+}
+$('bXl').onclick=async()=>{
+  const {blob,count}=buildXlsx(view.y,view.m);
+  if(!count){toast('مفيش أيام متسجلة في الشهر ده');return}
+  const name=`Overtime_${view.y}-${p2(view.m+1)}${S.name?'_'+S.name.replace(/[^\p{L}\p{N}]+/gu,'_'):''}.xlsx`;
+  if(await give(name,blob,'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'))toast('الشيت جاهز: '+name);
+};
+$('bBak').onclick=async()=>{
+  const name='Saaati_backup_'+today()+'.json';
+  if(await give(name,new Blob([JSON.stringify({app:'saaati',v:1,S,days})],{type:'application/json'}),'application/json'))toast('النسخة جاهزة، احفظها في الملفات');
+};
+$('fBak').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{const j=JSON.parse(await f.text());if(j.app!=='saaati'||!j.days)throw 0;
+    S={...S0,...j.S};days={...days,...j.days};saveLocal();$('dSet').close();render();toast('اترجعت '+Object.keys(j.days).length+' يوم');}
+  catch(_){toast('الملف ده مش نسخة من ساعاتي')}
+  e.target.value='';
+};
+
+loadLocal();render();
+setInterval(renderPunch,30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
+if(!S.basic)setTimeout(()=>$('bSet').click(),400); // first open: contract details first
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
