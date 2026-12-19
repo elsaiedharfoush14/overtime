@@ -245,7 +245,7 @@ const $=i=>document.getElementById(i);
 const AR_DAYS=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 const AR_MON=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 const TYPE_AR={work:'يوم عمل',rest:'يوم راحة',holiday:'إجازة رسمية',leave:'إجازة'};
-const S0={name:'',empNo:'',basic:0,hours:8,div:30,mult:1.5,brk:60,weekend:[5,6],projects:[],lastProject:'',pcode:{},recent:[]};
+const S0={name:'',empNo:'',basic:0,hours:8,div:30,mult:1.5,brk:60,weekend:[5,6],projects:[],lastProject:'',pcode:{},recent:[],projV:''};
 const LS='ot.v1';
 let S={...S0},days={},col=null,synced=false;
 let view=(()=>{const d=new Date();return {y:d.getFullYear(),m:d.getMonth()}})();
@@ -487,14 +487,27 @@ function decodeProj(s){
 function importProj(s){
   let L=null;try{L=decodeProj(s)}catch(e){}
   if(!L||!L.length){toast('ده مش كود مشاريع');return false}
+  const n=mergeProj(L);
+  saveSet();render();sProjN();toast(n?'اتضاف '+n+' مشروع للقايمة':'المشاريع دي موجودة عندك');return true;
+}
+function mergeProj(L){
   S.pcode=S.pcode||{};let n=0;
   L.forEach(([name,code])=>{
-    name=String(name).trim();code=String(code||'').trim();
+    name=String(name).trim();code=String(code||'').trim();if(!name)return;
     const ex=S.projects.find(p=>p.toLowerCase()===name.toLowerCase())||(code&&S.projects.find(p=>pcode(p)===code));
     if(!ex){S.projects.push(name);n++}
-    if(code)S.pcode[ex||name]=code;
+    if(code&&!(ex&&pcode(ex)))S.pcode[ex||name]=code;
   });
-  saveSet();render();sProjN();toast(n?'اتضاف '+n+' مشروع للقايمة':'المشاريع دي موجودة عندك');return true;
+  return n;
+}
+/* company project list (projects.json = the SharePoint «Active Projects» folders): added once per list version */
+async function syncProj(){
+  try{
+    const j=await (await fetch('projects.json?t='+Date.now(),{cache:'no-store'})).json();
+    if(!j||!j.v||!Array.isArray(j.p)||S.projV===j.v)return;
+    const n=mergeProj(j.p.filter(x=>Array.isArray(x)&&x[0]));S.projV=j.v;saveSet();render();
+    if(n)toast('📋 اتضاف '+n+' مشروع لقايمة المشاريع');
+  }catch(e){}
 }
 function sProjN(){$('sProjN').textContent=S.projects.length?'عندك '+S.projects.length+' مشروع. لو معاك كود مشاريع جديد، انسخه ودوس الزرار.':'انسخ كود المشاريع ودوس الزرار، المشاريع هتظهر لك في قايمة تختار منها.'}
 $('bPPaste').onclick=async()=>{
@@ -694,7 +707,7 @@ $('fBak').onchange=async e=>{
   e.target.value='';
 };
 
-loadLocal();render();
+loadLocal();render();syncProj();
 if(/import=|UUES1\./.test(location.hash)){const h=location.hash;history.replaceState(null,'',location.pathname+location.search);setTimeout(()=>importProj(h),300)}
 setInterval(renderPunch,30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
