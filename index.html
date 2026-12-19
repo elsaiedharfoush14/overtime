@@ -8,6 +8,18 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="ساعاتي">
+<meta name="description" content="ساعاتي: ابصم دخول وخروج من الموبايل، ويحسبلك الأوفر تايم بالساعات والفلوس، ويطلعلك شيت إكسل آخر الشهر.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ساعاتي">
+<meta property="og:title" content="ساعاتي · حاسبة الأوفر تايم">
+<meta property="og:description" content="ابصم دخول وخروج، والأوفر تايم يتحسب بالساعات والفلوس، وشيت إكسل آخر الشهر.">
+<meta property="og:url" content="https://elsaiedharfoush14.github.io/overtime/">
+<meta property="og:image" content="https://elsaiedharfoush14.github.io/overtime/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ar_AR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://elsaiedharfoush14.github.io/overtime/og.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -112,6 +124,7 @@ dialog h3{margin:0;font-size:20px}
 <main>
   <header>
     <h1>ساعاتي<small id="who">حاسبة الأوفر تايم</small></h1>
+    <button class="ic" id="bShare" aria-label="شارك التطبيق"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button>
     <button class="ic" id="bSet" aria-label="الإعدادات"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </header>
 
@@ -374,6 +387,11 @@ $('bIn').onclick=()=>{
   saveDay(d);render();toast('اتسجل الدخول '+d.in);
 };
 $('bLate').onclick=()=>edit(today());
+$('bShare').onclick=async()=>{
+  const data={title:'ساعاتي · حاسبة الأوفر تايم',text:'ابصم دخول وخروج، والأوفر تايم يتحسب بالساعات والفلوس:',url:'https://elsaiedharfoush14.github.io/overtime/'};
+  try{if(navigator.share){await navigator.share(data);return}}catch(e){if(e&&e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(data.url);toast('اتنسخ اللينك')}catch(e){toast(data.url)}
+};
 $('bOut').onclick=()=>{
   const od=openDay();
   if(od){od.out=nowHM();od.stampOut=Date.now();saveDay(od);render();const c=calc(od,false);toast('اتسجل الخروج · أوفر تايم '+hm(c.ot));return}
